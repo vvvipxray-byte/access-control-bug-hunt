@@ -1,0 +1,27 @@
+{
+  "name": "access-control-bug-hunt",
+  "version": "1.0.0",
+  "description": "A hands-on, intentionally vulnerable training lab for finding and fixing broken access control (OWASP A01).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test/e2e.test.js"
+  },
+  "keywords": [
+    "security",
+    "ctf",
+    "owasp",
+    "access-control",
+    "idor",
+    "training",
+    "bug-bounty"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.22.3"
+  }
+}
