@@ -255,13 +255,13 @@
             <h2>Sign in to Northwind Portal</h2>
             <p class="sub">Use the employee account issued to you for this engagement.</p>
             <form data-form="login" autocomplete="off">
-              <label class="field">Username<input class="input" name="username" required autofocus /></label>
+              <label class="field">Username or full name<input class="input" name="username" placeholder="john or John Israel Molejon" required autofocus /></label>
               <label class="field">Password<input class="input" name="password" type="password" required /></label>
               <div class="form-error" id="login-error"></div>
               <button class="btn btn-primary btn-block" type="submit" style="height:40px">Sign in ${icon('arrowRight')}</button>
             </form>
             <div class="creds">
-              <div><div class="dim" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Test account</div><code>john</code> / <code>john123</code></div>
+              <div><div class="dim" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Test account · John Israel Molejon</div><code>john</code> / <code>john123</code></div>
               <button class="btn btn-sm" data-action="fill-creds">Use it</button>
             </div>
           </div>

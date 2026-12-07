@@ -35,9 +35,11 @@ npm start
 
 Open **http://127.0.0.1:3000** and sign in with:
 
-| Username | Password |
+| Username (any of these) | Password |
 | -------- | -------- |
-| `john`  | `john123` |
+| `john` or `John Israel Molejon` | `john123` |
+
+Capitalization and extra spaces in the name don't matter.
 
 ## Play from the terminal
 

@@ -273,7 +273,7 @@ const COMMANDS = {
   clear: { group: 'General', usage: 'clear', desc: 'Clear the screen', run: async () => console.clear() },
   exit: { group: 'General', usage: 'exit', desc: 'Leave the shell', run: async () => { if (rl) rl.close(); } },
 
-  login: { group: 'Portal', usage: 'login [user] [password]', desc: 'Sign in (defaults to john / john123)', run: cmdLogin },
+  login: { group: 'Portal', usage: 'login [name] [password]', desc: 'Sign in (john, or John Israel Molejon / john123)', run: cmdLogin },
   logout: { group: 'Portal', usage: 'logout', desc: 'Sign out', run: cmdLogout },
   whoami: { group: 'Portal', usage: 'whoami', desc: 'Show your portal account', run: cmdWhoami },
 
@@ -361,8 +361,17 @@ async function cmdStatus() {
   blank();
 }
 
-async function cmdLogin([user = 'john', pass]) {
-  const password = pass ?? (user === 'john' ? 'john123' : '');
+async function cmdLogin(args) {
+  // "login John Israel Molejon john123" → name = all words but the last, password = last word.
+  // "login John Israel Molejon" / "login john" / "login" → default password for the player.
+  let user = 'john';
+  let password = 'john123';
+  if (args.length > 1 && /\d/.test(args[args.length - 1])) {
+    user = args.slice(0, -1).join(' ');
+    password = args[args.length - 1];
+  } else if (args.length) {
+    user = args.join(' ');
+  }
   const r = await api('POST', '/api/auth/login', { username: user, password });
   if (!r.ok) throw new CliError((r.data && r.data.error) || `Login failed (${r.status}).`);
   await getState();

@@ -18,7 +18,15 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
 const LAB_TTL_MS = 12 * 60 * 60 * 1000;
 const MAX_LABS = 2000;
-const PLAYER = { username: 'john', password: 'john123', userId: 2 };
+const PLAYER = {
+  username: 'john',
+  password: 'john123',
+  userId: 2,
+  // Any of these sign in as the player (case and extra spaces are ignored).
+  logins: ['john', 'John Israel Molejon', 'John Molejon', 'johnisraelmolejon', 'john.molejon', 'john.molejon@northwind.example']
+};
+const normalizeLogin = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+const PLAYER_LOGINS = new Set(PLAYER.logins.map(normalizeLogin));
 
 const app = express();
 app.disable('x-powered-by');
@@ -266,8 +274,8 @@ app.get('/api/lab/activity', (req, res) => res.json(req.lab.log));
 
 app.post('/api/auth/login', (req, res) => {
   const { username, password } = req.body || {};
-  if (username !== PLAYER.username || password !== PLAYER.password) {
-    return res.status(401).json({ error: 'Invalid username or password.' });
+  if (!PLAYER_LOGINS.has(normalizeLogin(username)) || String(password ?? '').trim() !== PLAYER.password) {
+    return res.status(401).json({ error: 'Invalid username or password. Use "john" or "John Israel Molejon" with password "john123".' });
   }
   const user = req.lab.world.users.find((u) => u.id === PLAYER.userId);
   req.lab.userId = user.id;

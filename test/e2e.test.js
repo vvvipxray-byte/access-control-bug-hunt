@@ -45,6 +45,13 @@ const EXPLOITS = {
 
   assert.strictEqual((await req('GET', '/api/me')).status, 401); ok('unauthenticated request rejected');
   assert.strictEqual((await req('POST', '/api/auth/login', { body: { username: 'john', password: 'nope' } })).status, 401); ok('bad password rejected');
+  for (const name of ['John Israel Molejon', 'john israel molejon', '  JOHN   ISRAEL  MOLEJON ', 'John Molejon', 'john.molejon@northwind.example']) {
+    const r = await req('POST', '/api/auth/login', { body: { username: name, password: 'john123' } });
+    assert.strictEqual(r.status, 200, `login as "${name}" failed`);
+    assert.strictEqual(r.data.user.name, 'John Israel Molejon');
+  }
+  ok('full name / email / any capitalization signs in');
+  assert.strictEqual((await req('POST', '/api/auth/login', { body: { username: 'John Israel Molejon', password: 'wrong' } })).status, 401); ok('full name with wrong password rejected');
   assert.strictEqual((await req('POST', '/api/auth/login', { body: { username: 'john', password: 'john123' } })).status, 200); ok('john signs in');
 
   // Vulnerable mode: every exploit yields a flag that the scoreboard accepts.
