@@ -107,17 +107,25 @@ app.use('/api', (req, res, next) => {
 app.use('/api', (req, res, next) => {
   if (req.path.startsWith('/lab')) return next();
   const started = process.hrtime.bigint();
+  let flagServed = false;
+  const json = res.json.bind(res);
+  res.json = (body) => {
+    flagServed = Boolean(body && body._lab) || /FLAG\{/.test(JSON.stringify(body) || '');
+    return json(body);
+  };
   res.on('finish', () => {
     const lab = req.lab;
-    lab.log.unshift({
+    const entry = {
       t: Date.now(),
       method: req.method,
       path: req.originalUrl.slice(0, 200),
       status: res.statusCode,
       ms: Number((process.hrtime.bigint() - started) / 1000000n),
       mode: lab.secure ? 'patched' : 'vulnerable'
-    });
+    };
+    lab.log.unshift(entry);
     if (lab.log.length > 150) lab.log.length = 150;
+    app.emit('lab-request', { ...entry, lab: lab.id.slice(0, 6), flag: flagServed });
   });
   next();
 });
@@ -469,10 +477,54 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
-  app.listen(PORT, HOST, () => {
-    console.log(`\n  Access Control Bug Hunt running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
-    console.log('  ⚠  Intentionally vulnerable — keep it on a trusted network.\n');
+  const T = require('./src/term');
+  const { c } = T;
+  const quiet = process.argv.includes('--quiet') || process.env.QUIET === '1';
+  const url = `http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`;
+
+  // Live request log for the target API (lab control traffic is hidden).
+  if (!quiet) {
+    app.on('lab-request', (e) => {
+      const time = c.gray(new Date(e.t).toLocaleTimeString('en-GB'));
+      const mode = e.mode === 'patched' ? c.green('patched') : c.red('vuln');
+      const lab = c.gray(`lab:${e.lab}`);
+      console.log(`  ${time}  ${T.method(e.method, 7)} ${T.padEnd(T.truncate(e.path, 44), 44)} ${T.padEnd(T.status(e.status), 3)}  ${c.gray(T.padStart(`${e.ms}ms`, 6))}  ${mode}  ${lab}${e.flag ? '  ' + c.bgFlag(c.bold(' ⚑ flag served ')) : ''}`);
+    });
+  }
+
+  const server = app.listen(PORT, HOST, () => {
+    console.log();
+    console.log(T.box([
+      `${c.bold('Access Control Bug Hunt')} ${c.gray('· training lab is running')}`,
+      '',
+      `${c.gray('Web UI    ')} ${c.cyan(c.underline(url))}`,
+      `${c.gray('Login     ')} ${c.bold('alice')} ${c.gray('/')} ${c.bold('alice123')}`,
+      `${c.gray('Terminal  ')} ${c.cyan('node hunt')}  ${c.gray('(in a second terminal)')}`,
+      `${c.gray('Stop      ')} ${c.bold('Ctrl + C')}`,
+      '',
+      c.yellow('! Intentionally vulnerable — keep it on a trusted network.')
+    ], { title: '◆ ACL BUG HUNT', minWidth: 58 }));
+    console.log();
+    if (!quiet) console.log(`  ${c.gray('Live request log')} ${c.gray('(start with --quiet to hide)')}\n`);
   });
+
+  server.on('error', (err) => {
+    console.log();
+    if (err.code === 'EADDRINUSE') {
+      console.log(`  ${c.red('✗')} Port ${c.bold(PORT)} is already in use — the lab (or another app) is already running there.`);
+      console.log(`    ${c.gray('•')} If it's the lab, just open ${c.cyan(url)}`);
+      console.log(`    ${c.gray('•')} Or use another port:  ${c.cyan('$env:PORT=3001; npm start')}  ${c.gray('(PowerShell)')}`);
+      console.log(`                           ${c.cyan('PORT=3001 npm start')}       ${c.gray('(bash)')}`);
+    } else {
+      console.log(`  ${c.red('✗')} Could not start the server: ${err.message}`);
+    }
+    console.log();
+    process.exit(1);
+  });
+
+  const shutdown = () => { console.log(`\n  ${c.gray('Lab stopped. Bye!')}\n`); process.exit(0); };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 }
 
 module.exports = app;

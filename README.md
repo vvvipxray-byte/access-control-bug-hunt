@@ -39,6 +39,61 @@ Open **http://127.0.0.1:3000** and sign in with:
 | -------- | -------- |
 | `alice`  | `alice123` |
 
+## Play from the terminal
+
+The lab includes a terminal client, `hunt`. With it you can do everything from the command line: sign in, send requests, edit cookies, read hints and submit flags. Responses are printed as colored JSON, and any flag in a response is highlighted automatically.
+
+Keep the server running (`npm start`) and open a **second terminal** in the project folder:
+
+```bash
+node hunt            # interactive shell (type "help")
+node hunt status     # or run a single command
+```
+
+```
+╭─ ◆ ACL BUG HUNT ─────────────────────────────────────────╮
+│ Access Control Bug Hunt  ·  terminal client              │
+│ Lab      http://127.0.0.1:3000                           │
+│ Player   Alice Carter                                    │
+│ Progress ████████░░░░░░░░░░░░ 3/8                        │
+╰──────────────────────────────────────────────────────────╯
+alice@northwind vulnerable 300/1400 ❯ get /api/documents/12
+
+  200 OK  ·  GET /api/documents/12  · 7 ms · 214 B
+  {
+    "id": 12,
+    "title": "Sprint 48 Retro Notes",
+    ...
+```
+
+| Command | What it does |
+| --- | --- |
+| `login` | Sign in as alice |
+| `status` | Score, progress bar and mode |
+| `challenges` / `challenge <n>` | List the challenges / show one challenge's objective, hints and write-up |
+| `hint <n>` | Reveal the next hint |
+| `get` `post` `put` `patch` `delete` `head` `<path>` | Send a request |
+| `submit [FLAG{...}]` | Submit a flag (with no argument, it submits the flags it just found) |
+| `cookies` / `cookie <name> <value>` | List or edit cookies (Base64 values are decoded automatically) |
+| `decode` / `encode` | Base64 helpers |
+| `mode vulnerable\|patched` | Switch the server between the vulnerable and fixed code |
+| `activity` | Show your recent requests to the lab |
+| `reset [all]` | Restore portal data, or (with `all`) clear all progress |
+| `open` | Open the web UI in your browser |
+
+Request syntax (based on [HTTPie](https://httpie.io/)'s), which works in PowerShell, cmd and bash without JSON quoting problems:
+
+```bash
+patch /api/me title="Senior Engineer"          # key=value  → JSON string
+post  /api/account/email userId:=2 email=a@b.c # key:=value → raw JSON (number, true, ...)
+get   /api/some/path X-Custom-Header:value     # Header:value
+get   /api/me -v                               # also show request & response headers
+```
+
+In one-shot mode, cookies are saved to `.hunt-session.json`, so separate commands share the same session. Use `--url http://host:port` (or the `HUNT_URL` environment variable) to connect to a lab on a different address.
+
+The server terminal also prints a live log of every request it receives, with color-coded methods and status codes, and marks the responses that contained a flag. Start the server with `npm start -- --quiet` to hide this log.
+
 Optional environment variables:
 
 | Variable | Default | Purpose |
@@ -72,7 +127,9 @@ You can use the built-in tools, or your own: browser DevTools, `curl`, or an int
 
 ```
 ├── server.js            # Express server: lab sessions, scoring and the vulnerable target API
+├── hunt.js              # Terminal client (interactive shell + one-shot commands)
 ├── src/lab-data.js      # Challenge catalogue, write-ups and seed data
+├── src/term.js          # Terminal colors, boxes and tables
 ├── public/
 │   ├── index.html       # App shell
 │   ├── styles.css       # UI styles

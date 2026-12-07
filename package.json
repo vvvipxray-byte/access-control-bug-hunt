@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
+    "hunt": "node hunt.js",
     "test": "node test/e2e.test.js"
   },
   "keywords": [
@@ -23,5 +24,8 @@
   },
   "dependencies": {
     "express": "^4.22.3"
+  },
+  "bin": {
+    "bug-hunt": "hunt.js"
   }
 }
