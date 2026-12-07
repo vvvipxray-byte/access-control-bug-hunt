@@ -44,8 +44,8 @@ const EXPLOITS = {
   const ok = (name) => { passed++; console.log(`  ✓ ${name}`); };
 
   assert.strictEqual((await req('GET', '/api/me')).status, 401); ok('unauthenticated request rejected');
-  assert.strictEqual((await req('POST', '/api/auth/login', { body: { username: 'alice', password: 'nope' } })).status, 401); ok('bad password rejected');
-  assert.strictEqual((await req('POST', '/api/auth/login', { body: { username: 'alice', password: 'alice123' } })).status, 200); ok('alice signs in');
+  assert.strictEqual((await req('POST', '/api/auth/login', { body: { username: 'john', password: 'nope' } })).status, 401); ok('bad password rejected');
+  assert.strictEqual((await req('POST', '/api/auth/login', { body: { username: 'john', password: 'john123' } })).status, 200); ok('john signs in');
 
   // Vulnerable mode: every exploit yields a flag that the scoreboard accepts.
   for (const [id, run] of Object.entries(EXPLOITS)) {

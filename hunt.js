@@ -273,7 +273,7 @@ const COMMANDS = {
   clear: { group: 'General', usage: 'clear', desc: 'Clear the screen', run: async () => console.clear() },
   exit: { group: 'General', usage: 'exit', desc: 'Leave the shell', run: async () => { if (rl) rl.close(); } },
 
-  login: { group: 'Portal', usage: 'login [user] [password]', desc: 'Sign in (defaults to alice / alice123)', run: cmdLogin },
+  login: { group: 'Portal', usage: 'login [user] [password]', desc: 'Sign in (defaults to john / john123)', run: cmdLogin },
   logout: { group: 'Portal', usage: 'logout', desc: 'Sign out', run: cmdLogout },
   whoami: { group: 'Portal', usage: 'whoami', desc: 'Show your portal account', run: cmdWhoami },
 
@@ -336,7 +336,7 @@ const REQUEST_HELP = [
   `    ${c.cyan('get /api/me')}`,
   `    ${c.cyan('get /api/documents/12')}`,
   `    ${c.cyan('patch /api/me title="Senior Engineer"')}`,
-  `    ${c.cyan('post /api/account/email userId:=2 email=alice@northwind.example')}`,
+  `    ${c.cyan('post /api/account/email userId:=2 email=john@northwind.example')}`,
   `    ${c.cyan('get /robots.txt')}`
 ];
 
@@ -361,8 +361,8 @@ async function cmdStatus() {
   blank();
 }
 
-async function cmdLogin([user = 'alice', pass]) {
-  const password = pass ?? (user === 'alice' ? 'alice123' : '');
+async function cmdLogin([user = 'john', pass]) {
+  const password = pass ?? (user === 'john' ? 'john123' : '');
   const r = await api('POST', '/api/auth/login', { username: user, password });
   if (!r.ok) throw new CliError((r.data && r.data.error) || `Login failed (${r.status}).`);
   await getState();

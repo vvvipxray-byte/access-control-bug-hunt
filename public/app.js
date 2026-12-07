@@ -48,7 +48,10 @@
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = (sel, root = document) => root.querySelector(sel);
-  const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+  const initials = (name) => {
+    const parts = String(name || '?').split(/\s+/).filter(Boolean);
+    return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+  };
   const money = (n) => (typeof n === 'number' ? n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }) : esc(n));
   const timeAgo = (t) => {
     const s = Math.round((Date.now() - t) / 1000);
@@ -258,7 +261,7 @@
               <button class="btn btn-primary btn-block" type="submit" style="height:40px">Sign in ${icon('arrowRight')}</button>
             </form>
             <div class="creds">
-              <div><div class="dim" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Test account</div><code>alice</code> / <code>alice123</code></div>
+              <div><div class="dim" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Test account</div><code>john</code> / <code>john123</code></div>
               <button class="btn btn-sm" data-action="fill-creds">Use it</button>
             </div>
           </div>
@@ -692,7 +695,7 @@
     { label: 'Open document #12', method: 'GET', path: '/api/documents/12' },
     { label: 'Company directory', method: 'GET', path: '/api/users' },
     { label: 'Update my profile', method: 'PATCH', path: '/api/me', body: { title: 'Senior Software Engineer' } },
-    { label: 'Change my email', method: 'POST', path: '/api/account/email', body: { userId: 2, email: 'alice@northwind.example' } },
+    { label: 'Change my email', method: 'POST', path: '/api/account/email', body: { userId: 2, email: 'john@northwind.example' } },
     { label: 'Payroll report', method: 'GET', path: '/api/reports/payroll' },
     { label: 'robots.txt', method: 'GET', path: '/robots.txt' }
   ];
@@ -885,7 +888,7 @@
           <div class="card-body steps">
             <div class="step"><div><b>In scope</b><span>Everything under <code>/api/*</code> on this lab, plus files served by the lab (e.g. <code>/robots.txt</code>, <code>/app.js</code>).</span></div></div>
             <div class="step"><div><b>Out of scope</b><span>The lab control API (<code>/api/lab/*</code>), denial of service, brute forcing, and any system other than your own local instance.</span></div></div>
-            <div class="step"><div><b>Your identity</b><span>You are <code>alice</code>, a regular employee (user #2). You have no other credentials.</span></div></div>
+            <div class="step"><div><b>Your identity</b><span>You are <code>john</code>, a regular employee (user #2). You have no other credentials.</span></div></div>
             <div class="step"><div><b>Flags</b><span>Flags are unique to your lab session and look like <code>FLAG{name_abc123}</code>.</span></div></div>
           </div></div>
         <div class="card"><div class="card-head"><h3>Your toolkit</h3></div>
@@ -909,7 +912,7 @@
   /* ================================================================ */
 
   const ACTIONS = {
-    'fill-creds': () => { $('[name=username]').value = 'alice'; $('[name=password]').value = 'alice123'; $('[name=password]').focus(); },
+    'fill-creds': () => { $('[name=username]').value = 'john'; $('[name=password]').value = 'john123'; $('[name=password]').focus(); },
     'toggle-menu': () => $('#sidebar').classList.toggle('open'),
     logout: async () => {
       await http('POST', '/api/auth/logout');

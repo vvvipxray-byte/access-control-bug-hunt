@@ -18,7 +18,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
 const LAB_TTL_MS = 12 * 60 * 60 * 1000;
 const MAX_LABS = 2000;
-const PLAYER = { username: 'alice', password: 'alice123', userId: 2 };
+const PLAYER = { username: 'john', password: 'john123', userId: 2 };
 
 const app = express();
 app.disable('x-powered-by');
@@ -498,7 +498,7 @@ if (require.main === module) {
       `${c.bold('Access Control Bug Hunt')} ${c.gray('· training lab is running')}`,
       '',
       `${c.gray('Web UI    ')} ${c.cyan(c.underline(url))}`,
-      `${c.gray('Login     ')} ${c.bold('alice')} ${c.gray('/')} ${c.bold('alice123')}`,
+      `${c.gray('Login     ')} ${c.bold('john')} ${c.gray('/')} ${c.bold('john123')}`,
       `${c.gray('Terminal  ')} ${c.cyan('node hunt')}  ${c.gray('(in a second terminal)')}`,
       `${c.gray('Stop      ')} ${c.bold('Ctrl + C')}`,
       '',

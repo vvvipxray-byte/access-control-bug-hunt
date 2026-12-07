@@ -37,7 +37,7 @@ Open **http://127.0.0.1:3000** and sign in with:
 
 | Username | Password |
 | -------- | -------- |
-| `alice`  | `alice123` |
+| `john`  | `john123` |
 
 ## Play from the terminal
 
@@ -54,10 +54,10 @@ node hunt status     # or run a single command
 ╭─ ◆ ACL BUG HUNT ─────────────────────────────────────────╮
 │ Access Control Bug Hunt  ·  terminal client              │
 │ Lab      http://127.0.0.1:3000                           │
-│ Player   Alice Carter                                    │
+│ Player   John Israel Molejon                             │
 │ Progress ████████░░░░░░░░░░░░ 3/8                        │
 ╰──────────────────────────────────────────────────────────╯
-alice@northwind vulnerable 300/1400 ❯ get /api/documents/12
+john@northwind vulnerable 300/1400 ❯ get /api/documents/12
 
   200 OK  ·  GET /api/documents/12  · 7 ms · 214 B
   {
@@ -68,7 +68,7 @@ alice@northwind vulnerable 300/1400 ❯ get /api/documents/12
 
 | Command | What it does |
 | --- | --- |
-| `login` | Sign in as alice |
+| `login` | Sign in as john |
 | `status` | Score, progress bar and mode |
 | `challenges` / `challenge <n>` | List the challenges / show one challenge's objective, hints and write-up |
 | `hint <n>` | Reveal the next hint |

@@ -85,7 +85,7 @@ const CHALLENGES = [
     hints: [
       'Developers often tell search engines where NOT to look.',
       'Have a look at /robots.txt — and at the comments inside /app.js.',
-      'Request GET /api/admin/config while signed in as Alice.'
+      'Request GET /api/admin/config while signed in as John.'
     ],
     writeup: {
       vulnerability:
@@ -238,7 +238,7 @@ app.get('/api/internal/audit-log', requireAuth, requireRole('admin'),
     hints: [
       'The admin configuration (see "Hidden in Plain Sight") lists every admin route and the methods it supports.',
       'GET /api/admin/users is blocked. Is every method guarded the same way?',
-      'Send DELETE /api/admin/users/5 as Alice. (Use Lab → Reset world afterwards to restore the user.)'
+      'Send DELETE /api/admin/users/5 as John. (Use Lab → Reset world afterwards to restore the user.)'
     ],
     writeup: {
       vulnerability:
@@ -266,8 +266,8 @@ function createWorld(flags) {
       notes: 'Board prep for Project Atlas. Rotate API keys before the external audit.'
     },
     {
-      id: 2, username: 'alice', role: 'employee', name: 'Alice Carter', title: 'Software Engineer',
-      department: 'Engineering', email: 'alice.carter@northwind.example', phone: '+1 (555) 010-2002',
+      id: 2, username: 'john', role: 'employee', name: 'John Israel Molejon', title: 'Software Engineer',
+      department: 'Engineering', email: 'john.molejon@northwind.example', phone: '+1 (555) 010-2002',
       location: 'HQ · Floor 7', salary: 112000, startDate: '2022-08-15',
       bio: 'Backend engineer on the Payments squad.',
       notes: 'Completed security onboarding. Eligible for promotion review in Q2.'
